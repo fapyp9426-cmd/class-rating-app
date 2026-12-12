@@ -6,6 +6,11 @@ const seasonParticlesContainer =
 const winterSnowdrifts =
     document.getElementById('winter-snowdrifts');
 
+// Сугробы убраны из дизайна: удаляем старый блок, если он ещё есть в HTML.
+if (winterSnowdrifts) {
+    winterSnowdrifts.remove();
+}
+
 const seasonBadge =
     document.getElementById('season-badge');
 
@@ -43,9 +48,6 @@ function clearSeasonFX() {
         seasonParticlesContainer.innerHTML = '';
     }
 
-    if (winterSnowdrifts) {
-        winterSnowdrifts.classList.add('hidden');
-    }
 }
 
 
@@ -202,10 +204,6 @@ function createWinterFX() {
 
     if (!seasonParticlesContainer) {
         return;
-    }
-
-    if (winterSnowdrifts) {
-        winterSnowdrifts.classList.remove('hidden');
     }
 
     const snowSymbols = [

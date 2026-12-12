@@ -151,7 +151,7 @@
 
   <main class="card">
 
-    <h1>🔐 Генератор аккаунтов учеников</h1>
+    <h1><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg> Генератор аккаунтов учеников</h1>
 
     <p>
       Скрипт берёт имена и ID непосредственно из коллекции
@@ -188,7 +188,7 @@
     </div>
 
     <div class="warning">
-      ⚠️ Кнопка «Перегенерировать пароли всем» заменит пароли
+      <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#i-warning"></use></svg> Кнопка «Перегенерировать пароли всем» заменит пароли
       уже существующих учеников. После выполнения обязательно
       сохрани скачанный TXT-файл.
     </div>
@@ -204,6 +204,9 @@
 
 
   <script type="module">
+
+    import "../js/ui-icons.js";
+    import { confirmDialog } from "../js/ui-dialogs.js";
 
     import {
       auth,
@@ -711,10 +714,11 @@
       async () => {
 
         const confirmed =
-          confirm(
+          await confirmDialog(
             "Перегенерировать пароли ВСЕМ ученикам?\n\n" +
             "Старые пароли перестанут работать.\n" +
-            "После этого будет скачан новый файл с паролями."
+            "После этого будет скачан новый файл с паролями.",
+            { danger: true, confirmText: "Перегенерировать" }
           );
 
 

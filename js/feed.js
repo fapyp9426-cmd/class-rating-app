@@ -1,3 +1,4 @@
+import { confirmDialog } from './ui-dialogs.js';
 /**
  * ============================================================
  * CLASS APP — FEED
@@ -577,8 +578,9 @@ document.addEventListener('click', async event => {
         if (action === 'delete') {
 
             const confirmed =
-                confirm(
-                    'Удалить эту публикацию?\n\nЭто действие нельзя отменить.'
+                await confirmDialog(
+                    'Удалить эту публикацию?\n\nЭто действие нельзя отменить.',
+                    { danger: true, confirmText: 'Удалить' }
                 );
 
             if (!confirmed) {

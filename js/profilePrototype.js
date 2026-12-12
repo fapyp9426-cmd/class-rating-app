@@ -1,3 +1,4 @@
+import { icon, iconizeText } from './ui-icons.js';
 // ===================== ПРОФИЛЬ УЧЕНИКА =====================
 
 import {
@@ -500,8 +501,8 @@ chests: {
     );
 
     if (status) {
-      status.textContent =
-        '✓ Изменения сохранены';
+      status.innerHTML =
+        `${icon('check')} Изменения сохранены`;
 
       setTimeout(() => {
         status.textContent = '';
@@ -581,8 +582,8 @@ if (title) {
       : 'none';
 }
 if (score) {
-    score.textContent =
-      `🏆 ${Number(currentStudent.score) || 0} баллов`;
+    score.innerHTML =
+      `${icon('trophy')} ${Number(currentStudent.score) || 0} баллов`;
   }
 
 if (card) {
@@ -822,7 +823,7 @@ function renderThemes() {
     inventory.innerHTML = `
       <div class="student-profile-theme-empty">
         <div class="student-profile-theme-empty-icon">
-          🎨
+          ${icon('palette')}
         </div>
 
         <strong>
@@ -1232,7 +1233,7 @@ function renderTitleSelectionList() {
           !isUnlocked
             ? `
               <span class="title-selection-lock">
-                🔒
+                ${icon('lock')}
               </span>
             `
             : ''
@@ -1515,8 +1516,8 @@ async function handleTitleChestClick() {
     'is-shaking'
   );
 
-  animation.textContent =
-    '🎁';
+  animation.innerHTML =
+    icon('gift');
 
   reward.classList.add(
     'hidden'
@@ -2206,7 +2207,7 @@ async function handleThemeChestClick() {
         </div>
 
         <div class="student-profile-chest-theme-preview-score">
-          🏆 ${Number(currentStudent.score) || 0} баллов
+          ${icon('trophy')} ${Number(currentStudent.score) || 0} баллов
         </div>
 
       </div>
@@ -2677,8 +2678,8 @@ if (themeChest) {
 
         } catch (err) {
 
-          error.textContent =
-            `❌ ${err.message}`;
+          error.innerHTML =
+            iconizeText(`❌ ${err.message}`);
 
           error.classList.remove(
             'hidden'

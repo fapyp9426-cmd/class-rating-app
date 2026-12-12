@@ -1,3 +1,5 @@
+import { icon } from './ui-icons.js';
+import { confirmDialog } from './ui-dialogs.js';
 // ===================== РЕНДЕР =====================
 
 import {
@@ -68,6 +70,72 @@ const globalHistoryListEl =
   document.getElementById(
     'global-history-list'
   );
+
+// ===================== ИСТОРИЯ НАЧИСЛЕНИЙ: ХЕЛПЕРЫ =====================
+
+function pluralRu(n, forms) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
+  return forms[2];
+}
+
+function formatHistoryDate(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  const ms = n < 1e12 ? n * 1000 : n;
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return '';
+  const date = d.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+  const time = d.toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  return `${date} · ${time}`;
+}
+
+function historyItemMarkup(item, options = {}) {
+  const showName = Boolean(options.showName);
+  const delta = Number(item.delta) || 0;
+  const isPositive = delta > 0;
+  const sign = isPositive ? '+' : '';
+  const action = isPositive ? 'Начисление' : 'Списание';
+  const reason = escapeHtml(item.reason || 'Причина не указана');
+  const date = formatHistoryDate(
+    item.createdAt || item.actionId || item.id
+  );
+  const name = escapeHtml(item.studentName || 'Ученик');
+  const actionIcon = isPositive
+    ? icon('arrow-up')
+    : icon('arrow-down');
+  const title = showName
+    ? `${name} <span class="history-action">· ${action}</span>`
+    : action;
+
+  return `
+    <div class="history-item-main">
+      <div class="history-item-title">${actionIcon} ${title}</div>
+      <span class="history-reason">${reason}</span>
+      ${date
+        ? `<div class="history-meta">${icon('clock')} ${escapeHtml(date)}</div>`
+        : ''}
+    </div>
+    <span class="history-delta">${sign}${delta} б.</span>
+  `;
+}
+
+function setHistoryCount(id, count) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.textContent = `${count} ${pluralRu(count, ['запись', 'записи', 'записей'])}`;
+  }
+}
+
 
 const manageStudentsListEl =
   document.getElementById(
@@ -240,7 +308,7 @@ export function renderStudentsList() {
   ) {
 
     studentsListEl.innerHTML =
-      '<div style="text-align:center; color:#94a3b8; padding:20px;">Никого не найдено 🔍</div>';
+      `<div class="empty-state">${icon('search')} Никого не найдено</div>`;
 
     return;
   }
@@ -325,7 +393,7 @@ export function renderStudentsList() {
               lastAction
                 ? `
                   <div class="last-reason-tag">
-                    💬
+                    ${icon('chat')}
                     ${escapeHtml(
                       lastAction.reason
                     )}
@@ -413,18 +481,17 @@ export function renderGlobalHistory() {
 
   globalHistoryListEl.innerHTML =
     '';
+  globalHistoryListEl.classList.add('history-timeline');
 
+  setHistoryCount('global-history-count', globalHistory.length);
 
   if (
     globalHistory.length === 0
   ) {
-
     globalHistoryListEl.innerHTML =
-      '<div style="color:#94a3b8; font-size:13px;">История пуста</div>';
-
+      `<div class="history-empty">${icon('history')} История пока пуста</div>`;
     return;
   }
-
 
   globalHistory
     .slice(-5)
@@ -437,7 +504,7 @@ export function renderGlobalHistory() {
         );
 
       const isPositive =
-        item.delta > 0;
+        Number(item.delta) > 0;
 
       div.className =
         `history-item ${
@@ -446,37 +513,15 @@ export function renderGlobalHistory() {
             : 'negative'
         }`;
 
-
-      div.innerHTML = `
-        <div class="history-info">
-
-          <strong>
-            ${escapeHtml(
-              item.studentName
-            )}
-            (
-            ${
-              isPositive
-                ? '+'
-                : ''
-            }${item.delta} б.)
-          </strong>
-
-          <span class="history-reason">
-            ${escapeHtml(
-              item.reason
-            )}
-          </span>
-
-        </div>
-      `;
-
+      div.innerHTML =
+        historyItemMarkup(item, { showName: true });
 
       globalHistoryListEl.appendChild(
         div
       );
     });
 }
+
 
 
 // ===================== УПРАВЛЕНИЕ УЧЕНИКАМИ =====================
@@ -522,7 +567,7 @@ export function renderManageStudentsList() {
       item.innerHTML = `
         <div class="manage-item-info">
 
-          <span style="font-size:20px;">
+          <span data-keep-emoji style="font-size:20px;">
             ${escapeHtml(
               getStudentEmoji(student)
             )}
@@ -547,7 +592,7 @@ export function renderManageStudentsList() {
             onclick="giveChestFromAdmin('${student.id}')"
             title="Выдать сундук титулов"
           >
-            🎁
+            ${icon('gift')}
           </button>
 
           <button
@@ -555,21 +600,21 @@ export function renderManageStudentsList() {
             onclick="giveThemeChestFromAdmin('${student.id}')"
             title="Выдать сундук тем"
           >
-            🎨
+            ${icon('palette')}
           </button>
 
           <button
             class="btn btn-secondary btn-sm"
             onclick="editStudent('${student.id}')"
           >
-            ✏️
+            ${icon('edit')}
           </button>
 
           <button
             class="btn btn-danger btn-sm"
             onclick="deleteStudent('${student.id}')"
           >
-            🗑️
+            ${icon('trash')}
           </button>
 
         </div>
@@ -751,26 +796,59 @@ export function openStudentHistory(
 
   listEl.innerHTML =
     '';
+  listEl.classList.add('history-timeline');
 
+  const history =
+    student.history || [];
+
+  const summaryEl =
+    document.getElementById('student-history-summary');
+
+  const lastItem =
+    history[history.length - 1];
+
+  const lastDelta =
+    lastItem
+      ? (Number(lastItem.delta) > 0 ? '+' : '') +
+        (Number(lastItem.delta) || 0) + ' б.'
+      : '—';
+
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <div class="history-summary-item">
+        <span>Текущий счёт</span>
+        <strong>${Number(student.score) || 0} б.</strong>
+      </div>
+      <div class="history-summary-item">
+        <span>Всего записей</span>
+        <strong>${history.length}</strong>
+      </div>
+      <div class="history-summary-item">
+        <span>Последнее</span>
+        <strong>${escapeHtml(lastDelta)}</strong>
+      </div>
+    `;
+  }
+
+  setHistoryCount('student-history-count', history.length);
 
   if (
-    !student.history ||
-    student.history.length === 0
+    history.length === 0
   ) {
 
     listEl.innerHTML =
-      '<div style="color:#94a3b8; font-size:13px; text-align:center; padding:10px;">Записей пока нет 😇</div>';
+      `<div class="history-empty">${icon('sparkles')} Записей пока нет</div>`;
 
   } else {
 
-    student.history
+    history
       .slice()
       .reverse()
       .forEach(
         item => {
 
           const isPositive =
-            item.delta > 0;
+            Number(item.delta) > 0;
 
           const div =
             document.createElement(
@@ -784,33 +862,8 @@ export function openStudentHistory(
                 : 'negative'
             }`;
 
-
-          div.innerHTML = `
-            <div class="history-info">
-
-              <strong
-                style="color:${
-                  isPositive
-                    ? '#10b981'
-                    : '#ef4444'
-                }"
-              >
-                ${
-                  isPositive
-                    ? '+'
-                    : ''
-                }${item.delta} баллов
-              </strong>
-
-              <span class="history-reason">
-                ${escapeHtml(
-                  item.reason
-                )}
-              </span>
-
-            </div>
-          `;
-
+          div.innerHTML =
+            historyItemMarkup(item);
 
           listEl.appendChild(
             div
@@ -842,7 +895,7 @@ export function updateTotalStudents() {
 async function normalizeProfileEmojis() {
 
   const confirmed =
-    confirm(
+    await confirmDialog(
       'Очистить эмодзи всех профилей?\n\n' +
       'У каждого профиля останется только один эмодзи.'
     );
@@ -944,7 +997,7 @@ window.giveThemeChestFromAdmin =
 
 async function resetAllProfilesAndCompensate() {
 
-  const confirmed = confirm(
+  const confirmed = await confirmDialog(
     '⚠️ ПОЛНЫЙ СБРОС ПРОФИЛЕЙ\n\n' +
     'ВСЕ старые профили будут удалены.\n' +
     'Все старые титулы, темы и сундуки будут обнулены.\n\n' +

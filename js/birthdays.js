@@ -1,3 +1,4 @@
+import { iconizeText } from './ui-icons.js';
 // ===================== BIRTHDAYS =====================
 
 import {
@@ -429,8 +430,8 @@ function renderNextBirthday(
             );
 
         if (label) {
-            label.textContent =
-                "🎂 СЕГОДНЯ ДЕНЬ РОЖДЕНИЯ!";
+            label.innerHTML =
+                iconizeText("🎂 СЕГОДНЯ ДЕНЬ РОЖДЕНИЯ!");
         }
 
         date.textContent =
@@ -438,8 +439,8 @@ function renderNextBirthday(
                 birthday.birthdayParsed
             )} лет`;
 
-        countdown.textContent =
-            "Поздравляем! 🎉";
+        countdown.innerHTML =
+            iconizeText("Поздравляем! 🎉");
 
         return;
     }
@@ -461,10 +462,8 @@ function renderNextBirthday(
             birthday.birthdayParsed
         );
 
-    countdown.textContent =
-        formatDaysLeft(
-            birthday.daysLeft
-        );
+    countdown.innerHTML =
+        iconizeText(formatDaysLeft(birthday.daysLeft));
 }
 
 
@@ -590,10 +589,8 @@ if (studentTitle) {
             countdown.className =
                 "birthday-row-countdown";
 
-            countdown.textContent =
-                formatDaysLeft(
-                    birthday.daysLeft
-                );
+            countdown.innerHTML =
+        iconizeText(formatDaysLeft(birthday.daysLeft));
 
 
             row.appendChild(

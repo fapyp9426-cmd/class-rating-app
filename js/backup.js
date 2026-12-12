@@ -1,3 +1,4 @@
+import { confirmDialog } from './ui-dialogs.js';
 // ===================== РЕЗЕРВНОЕ КОПИРОВАНИЕ =====================
 import { db, studentsCol, historyCol, doc, writeBatch, getDocs } from './firebase.js';
 import { getStudents, getGlobalHistory } from './state.js';
@@ -32,7 +33,7 @@ export function initBackup() {
         try {
           const parsed = JSON.parse(event.target.result);
           if (parsed && Array.isArray(parsed.students)) {
-            if (!confirm('Это заменит ВСЕХ текущих учеников данными из файла. Продолжить?')) return;
+            if (!await confirmDialog('Это заменит ВСЕХ текущих учеников данными из файла. Продолжить?', { danger: true })) return;
 
             // Удаляем текущих учеников
             const existing = await getDocs(studentsCol);
@@ -67,7 +68,7 @@ export function initBackup() {
 
   if (resetAllBtn) {
     resetAllBtn.addEventListener('click', async () => {
-      if (confirm('ВНИМАНИЕ! Это действие удалит всех учеников и всю историю. Продолжить?')) {
+      if (await confirmDialog('ВНИМАНИЕ! Это действие удалит всех учеников и всю историю. Продолжить?', { danger: true, confirmText: 'Удалить всё' })) {
         try {
           const studentsSnap = await getDocs(studentsCol);
           const historySnap = await getDocs(historyCol);

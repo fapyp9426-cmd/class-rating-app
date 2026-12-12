@@ -1,3 +1,4 @@
+import { confirmDialog } from './ui-dialogs.js';
 // ===================== УЧЕНИКИ: CRUD И БАЛЛЫ =====================
 import {
   db, doc, updateDoc, deleteDoc, addDoc, studentsCol, historyCol
@@ -48,7 +49,7 @@ export async function deleteStudent(id) {
   const student = students.find(s => s.id === id);
   if (!student) return;
 
-  if (confirm(`Удалить ученика "${student.name}" из базы?`)) {
+  if (await confirmDialog(`Удалить ученика "${student.name}" из базы?`, { danger: true, confirmText: 'Удалить' })) {
     try {
       await deleteDoc(doc(db, "students", id));
     } catch (err) {

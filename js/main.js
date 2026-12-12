@@ -1,3 +1,4 @@
+import './rework-styles.js';
 // ===================== ТОЧКА ВХОДА =====================
 import { onSnapshot, studentsCol, historyCol } from './firebase.js';
 import { setStudents, setGlobalHistory } from './state.js';
@@ -15,10 +16,13 @@ import { initAuth } from './auth.js';
 import { initUI } from './ui.js';
 import {
   MAINTENANCE_MODE,
-  MAINTENANCE_DURATION,
   initMaintenance
 } from './maintenance.js';
-import { initLoading } from './loading.js';
+import {
+  initLoading,
+  markDataReady,
+  showLoadingError
+} from './loading.js';
 import { initNavigation } from './navigation.js';
 import {
   initFeed,
@@ -28,66 +32,83 @@ import {
   initProfilePrototype
 } from './profilePrototype.js';
 
+// Экран загрузки показываем всегда. Он сам уйдёт, когда Firestore
+// пришлёт первый успешный снимок данных (или покажет ошибку).
+initLoading();
 initMaintenance();
 
-// Пока идёт технический перерыв — не грузим Firestore и не запускаем остальной сайт,
-// чтобы не тратить трафик/батарею на слабых устройствах впустую.
 if (!MAINTENANCE_MODE) {
 
-initLoading();
-
-// Рендер вызывается автоматически при любом изменении данных в Firestore
-// (см. onSnapshot ниже), поэтому здесь только отрисовка — без сохранения.
-function renderAll() {
-  try {
-    renderPodium();
-    renderStudentsList();
-    renderSelectOptions();
-    renderGlobalHistory();
-    renderManageStudentsList();
-    updatePrintPreview();
-    updateTotalStudents();
-  } catch (err) {
-    console.error('Ошибка внутри renderAll:', err);
+  function renderAll() {
+    try {
+      renderPodium();
+      renderStudentsList();
+      renderSelectOptions();
+      renderGlobalHistory();
+      renderManageStudentsList();
+      updatePrintPreview();
+      updateTotalStudents();
+    } catch (err) {
+      console.error('Ошибка внутри renderAll:', err);
+    }
   }
-}
 
-// Подписки на realtime-обновления Firestore — работают для всех устройств одновременно
-onSnapshot(studentsCol, (snapshot) => {
-  const students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-  students.sort((a, b) => b.score - a.score);
-  setStudents(students);
-  renderAll();
-}, (err) => console.error("students onSnapshot error:", err));
+  onSnapshot(studentsCol, snapshot => {
+    const students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    students.sort((a, b) => b.score - a.score);
+    setStudents(students);
+    markDataReady('students', {
+      docs: snapshot.docs.length,
+      fromCache: snapshot.metadata?.fromCache
+    });
+    renderAll();
+  }, err => {
+    console.error('students onSnapshot error:', err);
+    showLoadingError(
+      'Не удалось загрузить учеников. Проверьте доступ к Firestore.',
+      () => window.location.reload()
+    );
+  });
 
-onSnapshot(historyCol, (snapshot) => {
-  const globalHistory = snapshot.docs
-    .map(d => ({ id: d.id, ...d.data() }))
-    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  setGlobalHistory(globalHistory);
-  renderAll();
-}, (err) => console.error("history onSnapshot error:", err));
+  onSnapshot(historyCol, snapshot => {
+    const globalHistory = snapshot.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    setGlobalHistory(globalHistory);
+    markDataReady('history', {
+      docs: snapshot.docs.length,
+      fromCache: snapshot.metadata?.fromCache
+    });
+    renderAll();
+  }, err => {
+    console.error('history onSnapshot error:', err);
+    showLoadingError(
+      'Не удалось загрузить историю. Проверьте доступ к Firestore.',
+      () => window.location.reload()
+    );
+  });
 
-initSort(renderStudentsList);
-initPrint();
-initStudentForms();
-initBackup();
-initAuth(
-  updatePrintPreview,
-  updateFeedTeacherUI
-);
-initUI();
-initAutoSeason();
-initNavigation();
-initFeed();
-initProfilePrototype();
+  initSort(renderStudentsList);
+  initPrint();
+  initStudentForms();
+  initBackup();
+  initAuth(
+    updatePrintPreview,
+    updateFeedTeacherUI
+  );
+  initUI();
+  initAutoSeason();
+  initNavigation();
+  initFeed();
+  initProfilePrototype();
 
-// app.js подключён как type="module" — функции, вызываемые из inline onclick="..."
-// в HTML (renderManageStudentsList, setScorePreset), нужно явно повесить на window,
-// иначе браузер их не найдёт.
-window.editStudent = editStudent;
-window.deleteStudent = deleteStudent;
-window.setScorePreset = setScorePreset;
+  // Функции для inline onclick в HTML.
+  window.editStudent = editStudent;
+  window.deleteStudent = deleteStudent;
+  window.setScorePreset = setScorePreset;
 
+} else {
+  // В режиме обслуживания Firestore не грузим, но крутилку не оставляем.
+  markDataReady('maintenance');
 }
 // ===================== /ТОЧКА ВХОДА =====================

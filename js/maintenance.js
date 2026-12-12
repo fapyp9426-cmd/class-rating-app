@@ -1,3 +1,4 @@
+import { icon } from './ui-icons.js';
 // ===================== ТЕХНИЧЕСКОЕ ОБСЛУЖИВАНИЕ =====================
 
 export const MAINTENANCE_MODE = false;
@@ -26,7 +27,7 @@ function createMaintenanceScreen() {
     <div class="maintenance-content">
 
       <div class="maintenance-icon">
-        ⚠
+        ${icon('warning')}
       </div>
 
       <div class="maintenance-title">
@@ -54,7 +55,7 @@ function createMaintenanceScreen() {
           class="maintenance-dino"
           type="button"
         >
-          🦖 Dino
+          ${icon('dino')} Dino
         </button>
 
         <button
@@ -62,7 +63,7 @@ function createMaintenanceScreen() {
           class="maintenance-reload"
           type="button"
         >
-          ↻ Перезагрузить сайт
+          ${icon('refresh')} Перезагрузить сайт
         </button>
 
       </div>
@@ -131,7 +132,7 @@ function createMaintenanceScreen() {
           id="dino-start-message"
           class="dino-start-message"
         >
-          <div class="dino-start-icon">🦖</div>
+          <div class="dino-start-icon">${icon('dino')}</div>
           <div>Нажми ПРОБЕЛ, чтобы начать</div>
           <span>Прыжок · двойной прыжок · монетки</span>
         </div>
@@ -162,14 +163,14 @@ function createMaintenanceScreen() {
           id="dino-jump"
           type="button"
         >
-          ↑ ПРЫЖОК
+          ${icon('arrow-up')} ПРЫЖОК
         </button>
 
         <button
           id="dino-shield"
           type="button"
         >
-          🛡 ЩИТ
+          ${icon('shield')} ЩИТ
         </button>
 
       </div>
